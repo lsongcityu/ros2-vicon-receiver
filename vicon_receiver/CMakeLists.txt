@@ -37,9 +37,11 @@ add_executable(vicon_client src/vicon_receiver/communicator.cpp src/vicon_receiv
 target_link_libraries(vicon_client ViconDataStreamSDK_CPP ${Boost_LIBRARIES})
 ament_target_dependencies(vicon_client "rclcpp" "tf2_ros")
 
-get_default_rmw_implementation(rmw_implementation)
-find_package("${rmw_implementation}" REQUIRED)
-get_rmw_typesupport(typesupport_impls "${rmw_implementation}" LANGUAGE "cpp")
+# get_default_rmw_implementation(rmw_implementation)
+# find_package("${rmw_implementation}" REQUIRED)
+# get_rmw_typesupport(typesupport_impls "${rmw_implementation}" LANGUAGE "cpp")
+rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
+target_link_libraries(vicon_client ${cpp_typesupport_target})
 
 foreach(typesupport_impl ${typesupport_impls})
   rosidl_target_interfaces(vicon_client
