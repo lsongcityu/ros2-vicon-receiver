@@ -21,6 +21,7 @@ struct PositionStruct
 class Publisher
 {
 private:
+    rclcpp::Node* node_;
     rclcpp::Publisher<vicon_receiver::msg::Position>::SharedPtr position_publisher_;
 
 public:

@@ -11,7 +11,8 @@
 #include <chrono>
 #include <string>
 #include <unistd.h>
-#include <boost/thread.hpp>
+#include <mutex>
+#include <thread>
 
 using namespace std;
 
@@ -24,7 +25,7 @@ private:
     unsigned int buffer_size;
     string ns_name;
     map<string, Publisher> pub_map;
-    boost::mutex mutex;
+    std::mutex mutex;
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
 
 public:

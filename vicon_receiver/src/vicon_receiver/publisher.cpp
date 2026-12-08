@@ -1,6 +1,7 @@
 #include "vicon_receiver/publisher.hpp"
 
 Publisher::Publisher(std::string topic_name, rclcpp::Node* node)
+: node_(node)
 {
     position_publisher_ = node->create_publisher<vicon_receiver::msg::Position>(topic_name, 10);
     is_ready = true;
@@ -9,6 +10,8 @@ Publisher::Publisher(std::string topic_name, rclcpp::Node* node)
 void Publisher::publish(PositionStruct p)
 {
     auto msg = std::make_shared<vicon_receiver::msg::Position>();
+    msg->header.stamp = node_->get_clock()->now();
+    msg->header.frame_id = "vicon";
     msg->x_trans = p.translation[0];
     msg->y_trans = p.translation[1];
     msg->z_trans = p.translation[2];

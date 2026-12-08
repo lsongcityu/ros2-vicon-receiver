@@ -17,24 +17,24 @@ endif()
 
 include_directories(
   include
-  ${Boost_INCLUDE_DIRS}
 )
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(Boost REQUIRED COMPONENTS thread)
 find_package(tf2_ros REQUIRED)
+find_package(std_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Position.msg"
+  DEPENDENCIES std_msgs
 )
 
 ament_export_dependencies(rosidl_default_runtime)
 
 add_executable(vicon_client src/vicon_receiver/communicator.cpp src/vicon_receiver/publisher.cpp)
-target_link_libraries(vicon_client ViconDataStreamSDK_CPP ${Boost_LIBRARIES})
+target_link_libraries(vicon_client ViconDataStreamSDK_CPP)
 ament_target_dependencies(vicon_client "rclcpp" "tf2_ros")
 
 # get_default_rmw_implementation(rmw_implementation)

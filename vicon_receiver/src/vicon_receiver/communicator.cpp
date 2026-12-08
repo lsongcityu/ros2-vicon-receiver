@@ -22,7 +22,7 @@ bool Communicator::connect()
     string msg = "Connecting to " + hostname + " ...";
     cout << msg << endl;
     int counter = 0;
-    while (!vicon_client.IsConnected().Connected)
+    while (rclcpp::ok() && !vicon_client.IsConnected().Connected)
     {
         bool ok = (vicon_client.Connect(hostname).Result == Result::Success);
         if (!ok)
@@ -33,6 +33,8 @@ bool Communicator::connect()
             sleep(1);
         }
     }
+    if (!vicon_client.IsConnected().Connected)
+        return false;
     msg = "Connection successfully established with " + hostname;
     cout << msg << endl;
 
@@ -114,7 +116,7 @@ void Communicator::get_frame()
             current_position.frame_number = frame_number.FrameNumber;
 
             // send position to publisher
-            boost::mutex::scoped_try_lock lock(mutex);
+            std::unique_lock<std::mutex> lock(mutex, std::try_to_lock);
 
             if (lock.owns_lock())
             {
@@ -161,7 +163,7 @@ void Communicator::broadcast(PositionStruct p)
 
 void Communicator::create_publisher(const string subject_name, const string segment_name)
 {
-    boost::thread(&Communicator::create_publisher_thread, this, subject_name, segment_name);
+    std::thread(&Communicator::create_publisher_thread, this, subject_name, segment_name).detach();
 }
 
 void Communicator::create_publisher_thread(const string subject_name, const string segment_name)
@@ -173,7 +175,7 @@ void Communicator::create_publisher_thread(const string subject_name, const stri
     cout << msg << endl;
 
     // create publisher
-    boost::mutex::scoped_lock lock(mutex);
+    std::unique_lock<std::mutex> lock(mutex);
     pub_map.insert(std::map<std::string, Publisher>::value_type(key, Publisher(topic_name, this)));
 
     // we don't need the lock anymore, since rest is protected by is_ready
@@ -184,7 +186,11 @@ int main(int argc, char **argv)
 {
     rclcpp::init(argc, argv);
     auto node = std::make_shared<Communicator>();
-    node->connect();
+    if (!node->connect())
+    {
+        rclcpp::shutdown();
+        return 0;
+    }
 
     while (rclcpp::ok())
     {
