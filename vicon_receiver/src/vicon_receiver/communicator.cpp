@@ -104,6 +104,18 @@ void Communicator::get_frame()
             Output_GetSegmentGlobalRotationQuaternion rot =
                 vicon_client.GetSegmentGlobalRotationQuaternion(subject_name, segment_name);
 
+            // Skip segments Vicon cannot see: the SDK then returns a zero translation and an
+            // invalid (NaN) quaternion, which would reach subscribers as a real pose and make
+            // tf2 reject the transform. Subscribers see a gap instead and can time out.
+            if (trans.Result != Result::Success || rot.Result != Result::Success ||
+                trans.Occluded || rot.Occluded)
+            {
+                RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 1000,
+                                     "%s/%s occluded, not publishing",
+                                     subject_name.c_str(), segment_name.c_str());
+                continue;
+            }
+
             for (size_t i = 0; i < 4; i++)
             {
                 if (i < 3)
